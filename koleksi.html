@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koleksi Buku - SiPustaka</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; color: #333; }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            background: #2c3e50;
+            color: #fff;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        nav .logo { font-size: 1.4em; font-weight: bold; text-decoration: none; color: #fff; }
+        nav ul { list-style: none; display: flex; gap: 20px; align-items: center; }
+        nav ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+            font-size: 0.95em;
+            position: relative;
+            padding: 5px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        nav ul li a:hover { background: #34495e; }
+        nav ul li a.active { background: #3498db; }
+
+        /* Badge Favorit di Navbar */
+        .badge-favorit {
+            background: #e74c3c;
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 5px;
+            display: inline-block;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* ===== KONTEN ===== */
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        h1 { margin-bottom: 10px; color: #2c3e50; }
+        .subtitle { color: #7f8c8d; margin-bottom: 25px; }
+
+        /* ===== FILTER ===== */
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .filters input, .filters select {
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            outline: none;
+        }
+        .filters input:focus, .filters select:focus { border-color: #3498db; }
+        .filters input { flex: 1; min-width: 200px; }
+
+        /* ===== TABEL ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th { background: #3498db; color: #fff; font-weight: 600; }
+        tr:hover { background: #f9f9f9; }
+        .status-tersedia { color: #27ae60; font-weight: 600; }
+        .status-dipinjam { color: #e67e22; font-weight: 600; }
+
+        /* Tombol Favorit */
+        .btn-favorit {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            padding: 4px 8px;
+        }
+        .btn-favorit:hover { transform: scale(1.3); }
+        .btn-favorit.aktif { color: #e74c3c; }
+        .btn-favorit.tidak-aktif { color: #ccc; }
+
+        /* Pesan kosong */
+        .kosong {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav>
+        <a href="index.html" class="logo">📚 SiPustaka</a>
+        <ul>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="koleksi.html" class="active">Koleksi Buku</a></li>
+            <li><a href="pinjam.html">Peminjaman</a></li>
+            <li><a href="faq.html">FAQ</a></li>
+            <li>
+                <a href="#" id="linkFavorit">
+                    ❤️ Favorit
+                    <span class="badge-favorit" id="badgeFavorit">0</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- ===== KONTEN ===== -->
+    <div class="container">
+        <h1>Katalog Koleksi Buku</h1>
+        <p class="subtitle" id="totalBuku">Total: 0 buku ditemukan</p>
+
+        <!-- Filter -->
+        <div class="filters">
+            <input type="text" id="cariInput" placeholder="🔍 Cari Judul / Pengarang...">
+            <select id="filterKategori">
+                <option value="">Semua Kategori</option>
+                <option value="Teknologi">Teknologi</option>
+                <option value="Fiksi">Fiksi</option>
+                <option value="Sains">Sains</option>
+                <option value="Sejarah">Sejarah</option>
+                <option value="Matematika">Matematika</option>
+            </select>
+            <select id="filterStatus">
+                <option value="">Semua Status</option>
+                <option value="Tersedia">Tersedia</option>
+                <option value="Dipinjam">Dipinjam</option>
+            </select>
+        </div>
+
+        <!-- Tabel -->
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Judul Buku</th>
+                    <th>Pengarang</th>
+                    <th>Kategori</th>
+                    <th>Tahun</th>
+                    <th>Status</th>
+                    <th>Favorit</th>
+                </tr>
+            </thead>
+            <tbody id="tabelBuku">
+                <!-- Baris buku akan di-render oleh JavaScript -->
+            </tbody>
+        </table>
+
+        <div class="kosong" id="pesanKosong" style="display:none;">
+            🧐 Tidak ada buku yang sesuai dengan pencarian Anda.
+        </div>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ===== DATA BUKU (contoh) =====
+        const daftarBuku = [
+            { judul: "Pemrograman Web Modern", pengarang: "Andi Pratama", kategori: "Teknologi", tahun: 2024, status: "Tersedia" },
+            { judul: "Laskar Pelangi", pengarang: "Andrea Hirata", kategori: "Fiksi", tahun: 2005, status: "Dipinjam" },
+            { judul: "Sejarah Dunia yang Disembunyikan", pengarang: "Jonathan Black", kategori: "Sejarah", tahun: 2007, status: "Tersedia" },
+            { judul: "Algoritma & Pemrograman", pengarang: "Rinaldi Munir", kategori: "Teknologi", tahun: 2020, status: "Tersedia" },
+            { judul: "Bumi Manusia", pengarang: "Pramoedya Ananta Toer", kategori: "Fiksi", tahun: 1980, status: "Tersedia" },
+            { judul: "Fisika Kuantum untuk Pemula", pengarang: "Budhy Santoso", kategori: "Sains", tahun: 2022, status: "Dipinjam" },
+            { judul: "Kalkulus Dasar", pengarang: "Edy Purwanto", kategori: "Matematika", tahun: 2019, status: "Tersedia" },
+        ];
+
+        // ===== FITUR FAVORIT =====
+        // Ambil array bukuFavorit dari localStorage (jika ada)
+        let bukuFavorit = JSON.parse(localStorage.getItem("bukuFavorit")) || [];
+
+        // Fungsi simpan ke localStorage
+        function simpanFavorit() {
+            localStorage.setItem("bukuFavorit", JSON.stringify(bukuFavorit));
+        }
+
+        // Fungsi update badge di navbar
+        function updateBadge() {
+            document.getElementById("badgeFavorit").textContent = bukuFavorit.length;
+        }
+
+        // Fungsi toggle favorit (tambah/hapus)
+        function toggleFavorit(judul) {
+            const index = bukuFavorit.indexOf(judul);
+            if (index === -1) {
+                // Belum ada → tambahkan
+                bukuFavorit.push(judul);
+            } else {
+                // Sudah ada → hapus
+                bukuFavorit.splice(index, 1);
+            }
+            simpanFavorit();
+            updateBadge();
+            renderTabel(); // re-render agar tombol berubah warna
+        }
+
+        // ===== RENDER TABEL =====
+        function renderTabel() {
+            const cari = document.getElementById("cariInput").value.toLowerCase();
+            const kat = document.getElementById("filterKategori").value;
+            const sta = document.getElementById("filterStatus").value;
+
+            const filtered = daftarBuku.filter(b => {
+                const cocokCari = b.judul.toLowerCase().includes(cari) || b.pengarang.toLowerCase().includes(cari);
+                const cocokKat = kat === "" || b.kategori === kat;
+                const cocokSta = sta === "" || b.status === sta;
+                return cocokCari && cocokKat && cocokSta;
+            });
+
+            document.getElementById("totalBuku").textContent = `Total: ${filtered.length} buku ditemukan`;
+
+            const tbody = document.getElementById("tabelBuku");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                document.getElementById("pesanKosong").style.display = "block";
+            } else {
+                document.getElementById("pesanKosong").style.display = "none";
+            }
+
+            filtered.forEach((b, i) => {
+                const isFavorit = bukuFavorit.indexOf(b.judul) !== -1;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td>${b.judul}</td>
+                    <td>${b.pengarang}</td>
+                    <td>${b.kategori}</td>
+                    <td>${b.tahun}</td>
+                    <td class="${b.status === 'Tersedia' ? 'status-tersedia' : 'status-dipinjam'}">${b.status}</td>
+                    <td>
+                        <button class="btn-favorit ${isFavorit ? 'aktif' : 'tidak-aktif'}"
+                                onclick="toggleFavorit('${b.judul.replace(/'/g, "\\'")}')"
+                                title="${isFavorit ? 'Hapus dari Favorit' : 'Tambah ke Favorit'}">
+                            ❤️
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ===== EVENT LISTENER FILTER =====
+        document.getElementById("cariInput").addEventListener("input", renderTabel);
+        document.getElementById("filterKategori").addEventListener("change", renderTabel);
+        document.getElementById("filterStatus").addEventListener("change", renderTabel);
+
+        // ===== INISIALISASI =====
+        updateBadge();
+        renderTabel();
+    </script>
+</body>
+</html>
